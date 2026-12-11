@@ -1,0 +1,11 @@
+orca-plugin-genui
+Copyright 2026 Contributors
+
+This product includes software derived from:
+- paseo-plugin-genui (https://github.com/anh-chu/paseo-plugin-genui), licensed under the Apache License, Version 2.0.
+- bb-plugin-genui (https://github.com/ComicBit/bb-plugin-genui), licensed under the Apache License, Version 2.0.
+
+Specifically, the pure TypeScript UI DSL compiler/evaluator under src/shared/core/,
+the gallery search ranking logic under src/shared/logic/gallery-search.ts,
+and the example specifications under gallery/*.ui are adapted from paseo-plugin-genui
+under the terms of the Apache License, Version 2.0.

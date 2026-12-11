@@ -1,0 +1,19 @@
+{
+  "name": "orca-plugin-genui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/Chulan-824/orca-plugin-genui#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chulan-824/orca-plugin-genui.git"
+  },
+  "description": "Generative UI Gallery, live spec playground, .genui preview editor, and render_ui MCP server for Orca.",
+  "scripts": {
+    "validate": "orca plugin validate . --json",
+    "check": "orca plugin check . --json",
+    "types": "orca plugin types .",
+    "dev": "orca plugin dev watch ."
+  }
+}

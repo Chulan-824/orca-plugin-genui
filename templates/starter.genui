@@ -1,0 +1,23 @@
+$seats = 12
+$plan = "Pro"
+$annual = true
+base = $plan == "Pro" ? 29 : $plan == "Team" ? 49 : 12
+rate = $annual ? round(base * 0.8, 2) : base
+total = round(rate * $seats, 2)
+
+Card("Seat Pricing Estimator", [
+  Row([
+    Choice($plan, ["Starter", "Pro", "Team"], label: "Tier"),
+    Toggle($annual, "Annual billing (-20%)")
+  ]),
+  Slider($seats, 1, 100, label: "Seats"),
+  Grid([
+    Metric("Per seat", "$" + fmt(rate, 2), note: $annual ? "billed yearly" : "billed monthly"),
+    Metric("Monthly total", "$" + fmt(total, 2), note: $seats + " seats", tone: "good"),
+    Metric("Annual total", "$" + fmt(total * 12, 0), tone: "info")
+  ], columns: 3),
+  Row([
+    Button("Queue quote", Queue("Selected " + $plan + " for " + $seats + " seats ($" + fmt(total, 2) + "/mo)")),
+    Button("Approve plan", Send("Proceed with " + $plan + " for " + $seats + " seats"), variant: "primary")
+  ])
+])

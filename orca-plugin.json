@@ -1,0 +1,119 @@
+{
+  "manifestVersion": 2,
+  "id": "genui",
+  "name": "Generative UI",
+  "version": "0.1.0",
+  "description": "Generative UI Gallery, live spec playground, .genui preview editor, and render_ui MCP server for Orca agents.",
+  "author": {
+    "name": "Chulan-824",
+    "url": "https://github.com/Chulan-824"
+  },
+  "repository": "https://github.com/Chulan-824/orca-plugin-genui",
+  "homepage": "https://github.com/Chulan-824/orca-plugin-genui",
+  "license": "Apache-2.0",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "gallery",
+        "title": "Gen-UI Gallery",
+        "icon": "blocks",
+        "entry": "src/panel.html",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "genui-viewer",
+        "title": "GenUI Preview",
+        "extensions": [".genui"],
+        "entry": "src/editor.html",
+        "priority": "default",
+        "contentKind": "text"
+      },
+      {
+        "id": "genui-ui-viewer",
+        "title": "GenUI Preview",
+        "extensions": [".ui"],
+        "entry": "src/editor.html",
+        "priority": "option",
+        "contentKind": "text"
+      }
+    ],
+    "newFiles": [
+      {
+        "id": "new-genui",
+        "title": "Generative UI Spec",
+        "extension": ".genui",
+        "template": "templates/starter.genui"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "genui-status",
+        "text": "GenUI",
+        "icon": "blocks",
+        "tooltip": "Generative UI Gallery & local MCP server",
+        "command": "show-status"
+      }
+    ],
+    "commands": [
+      {
+        "id": "show-status",
+        "title": "GenUI: Show MCP Server Status"
+      },
+      {
+        "id": "insert-demo",
+        "title": "GenUI: Insert Demo Card into Live Feed"
+      },
+      {
+        "id": "clear-live",
+        "title": "GenUI: Clear Live Feed"
+      }
+    ],
+    "settings": [
+      {
+        "key": "mcpPort",
+        "title": "Local MCP Server Port",
+        "description": "Streamable HTTP port for the embedded genui MCP server (restart plugin after changing; manifest URL defaults to 41927).",
+        "type": "integer",
+        "default": 41927,
+        "minimum": 1024,
+        "maximum": 65535
+      },
+      {
+        "key": "autoVisualPreview",
+        "title": "Generate Chat Inline Visual Preview",
+        "description": "When render_ui receives a scratchDir, also write a standalone HTML file for Orca ::orca-visual inline preview.",
+        "type": "boolean",
+        "default": true
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "genui",
+        "url": "http://127.0.0.1:41927/mcp"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "workspace:read"
+    }
+  ]
+}
