@@ -2,6 +2,8 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
+![Generative UI for Orca](./assets/cover.webp)
+
 面向 [Orca](https://orca.dev)（`v1.4.291+`）的 **Generative UI（生成式交互界面）** 原生插件，参考并移植自 Paseo 的 [`paseo-plugin-genui`](https://github.com/anh-chu/paseo-plugin-genui)（Apache-2.0 协议）。
 
 让 Orca 中的任意 Agent 将回复渲染为实时可交互的 UI 卡片——包括定价/成本测算器、可调权重的决策矩阵、实施计划、PERT 工时估算、SVG 图表、代码审查 Findings 与结构化表单；同时内置 **88 组件 / 176 示例画廊（Gallery）**、**实时 DSL Playground**、**`.genui` / `.ui` 双栏自定义编辑器** 以及**开箱即用的内嵌本地 MCP Server**（支持与 Orca `::orca-visual` 对话流内联预览双联动）。

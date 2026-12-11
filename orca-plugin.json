@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "genui",
   "name": "Generative UI",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Generative UI Gallery, live spec playground, .genui preview editor, and render_ui MCP server for Orca agents.",
   "author": {
     "name": "Chulan-824",
@@ -11,6 +11,23 @@
   "repository": "https://github.com/Chulan-824/orca-plugin-genui",
   "homepage": "https://github.com/Chulan-824/orca-plugin-genui",
   "license": "Apache-2.0",
+  "icon": "assets/icon.webp",
+  "cover": {
+    "path": "assets/cover.webp",
+    "alt": "Generative UI plugin for Orca showing live metrics, interactive controls, bar chart, decision matrix, and embedded MCP"
+  },
+  "screenshots": [
+    {
+      "path": "assets/shot-gallery.webp",
+      "alt": "Gen-UI Gallery sidebar showing searchable 88 components, group filters, and live interactive previews",
+      "caption": "Browse 88 components and 176 live examples with instant search and group filters"
+    },
+    {
+      "path": "assets/shot-editor.webp",
+      "alt": "Split custom editor for .genui files with live DSL source on the left and interactive Seat Pricing Estimator preview on the right",
+      "caption": "Edit .genui specs side by side with live reactive preview and zero-issue diagnostics"
+    }
+  ],
   "engines": {
     "orca": ">=1.4.291"
   },

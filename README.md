@@ -2,6 +2,8 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
+![Generative UI for Orca](./assets/cover.webp)
+
 **Generative UI** plugin for [Orca](https://orca.dev) (`v1.4.291+`), adapted from Paseo's [`paseo-plugin-genui`](https://github.com/anh-chu/paseo-plugin-genui) (Apache-2.0).
 
 Turn agent responses into live interactive UI cards — pricing calculators, weighted decision matrices, rollout plans, PERT estimates, SVG charts, code review findings, and forms — with an **88-component / 176-example Gallery**, a **live DSL Playground**, a **`.genui` / `.ui` split custom editor**, and an **embedded zero-config MCP server** that also bridges Orca's `::orca-visual` inline chat preview.
