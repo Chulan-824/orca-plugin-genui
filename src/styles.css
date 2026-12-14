@@ -299,6 +299,12 @@ body {
   gap: 8px;
 }
 
+.genui-row-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+}
+
 .genui-row-between {
   display: flex;
   align-items: center;
@@ -392,9 +398,38 @@ body {
 .genui-metric {
   border: 1px solid var(--orca-border);
   border-radius: calc(var(--orca-radius, 8px) - 1px);
-  padding: 8px 10px;
+  padding: 10px 11px;
   background: var(--orca-background);
+  color: var(--orca-foreground);
+  position: relative;
+  overflow: hidden;
 }
+
+.genui-metric::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: transparent;
+}
+
+.genui-metric.genui-tone-good,
+.genui-metric.genui-tone-warn,
+.genui-metric.genui-tone-bad,
+.genui-metric.genui-tone-info {
+  color: var(--orca-foreground);
+  border-color: var(--orca-border);
+}
+
+.genui-metric.genui-tone-good::before { background: #22c55e; }
+.genui-metric.genui-tone-warn::before { background: #f59e0b; }
+.genui-metric.genui-tone-bad::before { background: var(--orca-destructive, #ef4444); }
+.genui-metric.genui-tone-info::before { background: var(--orca-primary, #3b82f6); }
+
+.genui-metric.genui-tone-good .genui-metric-value { color: #22c55e; }
+.genui-metric.genui-tone-warn .genui-metric-value { color: #f59e0b; }
+.genui-metric.genui-tone-bad .genui-metric-value { color: var(--orca-destructive, #ef4444); }
+.genui-metric.genui-tone-info .genui-metric-value { color: var(--orca-primary, #3b82f6); }
 
 .genui-metric-label {
   font-size: 11px;
@@ -404,6 +439,7 @@ body {
 .genui-metric-value {
   font-size: 18px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   margin-top: 2px;
 }
 

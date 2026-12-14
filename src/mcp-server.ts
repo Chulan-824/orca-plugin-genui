@@ -29,15 +29,17 @@ interface JsonRpcRequest {
 
 const SERVER_INSTRUCTIONS = [
   'Orca Generative UI (genui) is active in this session.',
-  'Prefer calling render_ui instead of long markdown tables or prose whenever presenting:',
-  '- Option comparisons or tradeoffs -> Decision(options, criteria) or Table',
-  '- Implementation plans or effort -> Plan(steps) and Estimate(tasks, unit)',
-  '- Calculators, pricing, or what-if models -> reactive $state with Slider/Choice/Toggle + Metric',
-  '- Numeric trends or proportions -> Chart(type, labels, series), SegmentedBar, Sparkline, or Gauge',
-  '- Code reviews, lint/type issues, or patches -> Findings(items) and Diff(patch)',
-  '- Multi-question clarification -> Form(children, submit)',
-  'Wrap specs in Card("Title", [...]). Call list_genui_components or get_genui_example when unsure about DSL syntax.',
-  'When ORCA_CHAT_SCRATCH_DIR is available in your environment, pass it as scratchDir to render_ui, then echo the returned ::orca-visual{file="..." title="..."} line verbatim at the top level of your reply.',
+  'Division of labor with Orca native inline HTML (orca-chat-visuals):',
+  '- Use Orca native inline HTML instead of genui for bespoke infographics, multi-dimensional radar charts with custom composite layouts, architecture/flow diagrams, or high-fidelity UI mockups/prototypes.',
+  '- Use genui (render_ui) for structured interactive widgets & cards worth keeping in the right-sidebar Gen-UI Gallery:',
+  '  - Weighted option comparisons or tradeoffs -> Decision(options, criteria) or Table',
+  '  - Implementation plans or PERT effort -> Plan(steps) and Estimate(tasks, unit)',
+  '  - Calculators, pricing, or what-if models -> reactive $state with Slider/Choice/Toggle + Metric',
+  '  - Standard numeric trends or proportions -> Chart(type, labels, series), SegmentedBar, Sparkline, or Gauge',
+  '  - Code reviews, lint/type issues, or patches -> Findings(items) and Diff(patch)',
+  '  - Multi-question clarification -> Form(children, submit)',
+  'Wrap specs in Card("Title", [...]). Valid tone values are neutral, good, warn, bad, info. Call list_genui_components or get_genui_example when unsure about DSL syntax.',
+  'When ORCA_CHAT_SCRATCH_DIR is available in your environment, pass it as scratchDir to render_ui, then echo the returned ::orca-visual{file="..." title="..."} line verbatim at the top level of your reply (the generated inline HTML supports interactive Tabs, Decision weight sliders, Plan checklists, and Findings filters).',
   'If render_ui returns isError: true, fix the reported line:col diagnostics and call render_ui again in the same turn.',
 ].join('\n')
 
@@ -45,11 +47,11 @@ const TOOLS = [
   {
     name: 'render_ui',
     description:
-      'Proactively render an interactive Generative UI card in Orca Gen-UI Gallery (instead of plain markdown tables or prose) ' +
-      'for comparisons (Decision/Table), plans (Plan/Estimate), calculators (Slider/Choice/Toggle + Metric), charts (Chart/SegmentedBar), ' +
-      'code reviews (Findings/Diff), or structured forms (Form). ' +
-      'Validates DSL synchronously (returns line:col diagnostics on error for same-turn retry). ' +
-      'Pass scratchDir (from ORCA_CHAT_SCRATCH_DIR) whenever available to also generate a standalone ::orca-visual inline chat preview.',
+      'Render an interactive Generative UI card in Orca Gen-UI Gallery (with interactive ::orca-visual chat preview when scratchDir is passed) ' +
+      'for weighted comparisons (Decision/Table), plans (Plan/Estimate), calculators ($state + Slider/Choice/Toggle + Metric), ' +
+      'standard charts (Chart/SegmentedBar), code reviews (Findings/Diff), or structured forms (Form). ' +
+      'Prefer Orca native inline HTML (orca-chat-visuals) instead for bespoke infographics, custom radar dashboards, architecture diagrams, or high-fidelity UI mockups. ' +
+      'Validates DSL synchronously (returns line:col diagnostics on error for same-turn retry).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -364,7 +366,7 @@ export function startEmbeddedMcpServer(
             result: {
               protocolVersion: '2025-03-26',
               capabilities: { tools: {}, prompts: {} },
-              serverInfo: { name: 'orca-plugin-genui', version: '0.1.2' },
+              serverInfo: { name: 'orca-plugin-genui', version: '0.1.3' },
               instructions: SERVER_INSTRUCTIONS,
             },
           })

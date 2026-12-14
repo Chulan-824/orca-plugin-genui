@@ -29,7 +29,7 @@ Turn agent responses into live interactive UI cards — pricing calculators, wei
   - Ships behavioral guidance in MCP `initialize.instructions`, proactive tool descriptions on `render_ui` / `list_genui_components`, and built-in MCP prompts (`genui` and `genui-review`) for clients that eagerly inject MCP instructions;
   - Bundles a companion Agent Skill at [`skills/orca-genui/SKILL.md`](./skills/orca-genui/SKILL.md) for **Lazy MCP clients** (such as Antigravity) where MCP `instructions` and tool schemas are deferred on disk until explicitly read.
 - **Exposed MCP tools**:
-  - `render_ui`: Synchronously compiles & validates DSL specs (returning `line:col` diagnostics on error for same-turn self-repair), pushes the live interactive card to the sidebar panel, and — when `scratchDir` (`ORCA_CHAT_SCRATCH_DIR`) is passed — writes a standalone `<512 KB` HTML snapshot so agents can echo `::orca-visual{file="..." title="..."}` inline in chat.
+  - `render_ui`: Synchronously compiles & validates DSL specs (returning `line:col` diagnostics on error for same-turn self-repair), pushes the live interactive card to the sidebar panel, and — when `scratchDir` (`ORCA_CHAT_SCRATCH_DIR`) is passed — writes a standalone `<512 KB` interactive HTML preview (with live `Tabs`, `Decision` weight sliders, `Plan` checklists, `Findings` severity filters, and code copy buttons, aligned to Orca's frameless inline-visual tokens) so agents can echo `::orca-visual{file="..." title="..."}` inline in chat.
   - `list_genui_components`: Returns DSL syntax, actions, and filtered component signatures.
   - `get_genui_example`: Returns any bundled `.ui` example from `gallery/`.
 
@@ -68,7 +68,7 @@ cp skills/orca-genui/SKILL.md ~/.agents/skills/orca-genui/SKILL.md
 If you have many installed skills and want guaranteed triggering regardless of skill-list budget truncation, add a one-line pointer to your global rule file (`~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, or `~/.claude/CLAUDE.md`):
 
 ```markdown
-- In Orca sessions with a `genui` / `genui_*` MCP server, read `~/.agents/skills/orca-genui/SKILL.md` and call `render_ui` (passing `ORCA_CHAT_SCRATCH_DIR` and echoing `::orca-visual{...}` at the top level) when presenting comparisons, plans/estimates, calculators, charts, code review findings, or multi-question forms.
+- In Orca sessions, split visuals by purpose: use Orca native inline HTML (`orca-chat-visuals`) for bespoke infographics, multi-dimensional radar charts, architecture diagrams, or high-fidelity UI mockups; when a `genui` / `genui_*` MCP server is available for weighted decisions, plans/PERT estimates, `$state` calculators, code review findings/diffs, or multi-question forms, read `~/.agents/skills/orca-genui/SKILL.md` and call `render_ui` (passing `ORCA_CHAT_SCRATCH_DIR` and echoing `::orca-visual{...}` at the top level).
 ```
 
 ### Permissions Requested

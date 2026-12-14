@@ -2,6 +2,18 @@
 // Zero external dependencies, styled strictly via --orca-* tokens, safe against HTML injection.
 
 import { compile, compileStreaming, evaluate, formMessage, initialState } from './core/index.ts'
+import {
+  decisionMessage,
+  estimateTask,
+  estimateTotals,
+  estimateUnit,
+  formatWithUnit,
+  rankOptions,
+  readDecision,
+  readEstimate,
+  weightMax,
+  weightStep,
+} from './core/decisions.ts'
 import type { Action, Binding, Diagnostic, UiNode, UiState, Value } from './core/types.ts'
 
 export interface RenderOptions {
@@ -377,8 +389,10 @@ function renderNode(node: UiNode, ctx: RenderCtx): HTMLElement {
       return div
     }
     case 'Row': {
-      const div = el('div', 'genui-row')
-      for (const child of asNodes(p.children)) div.appendChild(renderNode(child, ctx))
+      const children = asNodes(p.children)
+      const metricLike = children.length >= 2 && children.every((c) => c.type === 'Metric' || c.type === 'Gauge')
+      const div = el('div', metricLike ? 'genui-row-metrics' : 'genui-row')
+      for (const child of children) div.appendChild(renderNode(child, ctx))
       return div
     }
     case 'Grid': {
@@ -1074,24 +1088,40 @@ function renderNode(node: UiNode, ctx: RenderCtx): HTMLElement {
       return wrap
     }
     case 'Decision': {
-      const criteria = Array.isArray(p.criteria) ? p.criteria.map((c) => asStr(c)) : []
-      const options = Array.isArray(p.options) ? p.options.map(asRecord) : []
+      const parsed = readDecision(p.options, p.criteria)
+      if (!parsed.ok) {
+        const box = el('div', 'genui-callout genui-tone-warn')
+        box.append(el('div', 'genui-callout-title', 'Decision'), el('div', undefined, parsed.error))
+        return box
+      }
+      const { model } = parsed
       const weightKey = `decision-w:${node.key}`
+      const saved = ctx.localState.get(weightKey) as number[] | undefined
       const weights: number[] =
-        (ctx.localState.get(weightKey) as number[] | undefined) ?? criteria.map(() => 3)
+        saved && saved.length === model.criteria.length ? saved : model.criteria.map((c) => c.weight)
+      const step = weightStep(model.criteria.map((c) => c.weight))
+      const maxW = weightMax(model.criteria.map((c) => c.weight))
+      const wSum = weights.reduce((a, b) => a + Math.max(0, b), 0)
 
       const wrap = el('div', 'genui-stack')
-      if (criteria.length > 0) {
+      if (model.criteria.length > 0) {
         const sliders = el('div', 'genui-decision-weights')
-        criteria.forEach((c, idx) => {
+        model.criteria.forEach((c, idx) => {
           const row = el('div', 'genui-field')
+          if (c.note) row.title = c.note
           const head = el('div', 'genui-row-between')
-          head.append(el('span', 'genui-label', c), el('span', 'genui-mono genui-muted', `×${weights[idx] ?? 3}`))
+          const curW = weights[idx] ?? c.weight
+          const pct = wSum > 0 ? Math.round((Math.max(0, curW) / wSum) * 100) : 0
+          head.append(
+            el('span', 'genui-label', c.name),
+            el('span', 'genui-mono genui-muted', `${curW} (${pct}%)`)
+          )
           const slider = el('input', 'genui-slider')
           slider.type = 'range'
-          slider.min = '1'
-          slider.max = '5'
-          slider.value = String(weights[idx] ?? 3)
+          slider.min = '0'
+          slider.max = String(maxW)
+          slider.step = String(step)
+          slider.value = String(curW)
           slider.addEventListener('input', () => {
             const next = [...weights]
             next[idx] = Number(slider.value)
@@ -1104,31 +1134,27 @@ function renderNode(node: UiNode, ctx: RenderCtx): HTMLElement {
         wrap.appendChild(sliders)
       }
 
-      const wSum = Math.max(1, weights.reduce((a, b) => a + b, 0))
-      const ranked = options
-        .map((opt) => {
-          const scores = Array.isArray(opt.scores) ? opt.scores.map((s) => asNum(s)) : []
-          const weighted = scores.reduce((acc, s, i) => acc + s * (weights[i] ?? 3), 0) / wSum
-          return { opt, scores, weighted }
-        })
-        .sort((a, b) => b.weighted - a.weighted)
-
-      for (const [idx, item] of ranked.entries()) {
-        const card = el('div', `genui-subcard${idx === 0 ? ' is-winner' : ''}`)
+      const ranked = rankOptions(model, weights)
+      for (const [rankIdx, entry] of ranked.entries()) {
+        const opt = model.options[entry.index]
+        const card = el('div', `genui-subcard${rankIdx === 0 ? ' is-winner' : ''}`)
         const head = el('div', 'genui-row-between')
         head.append(
-          el('strong', undefined, `${idx === 0 ? '★ ' : ''}${asStr(item.opt.name)}`),
-          el('span', `genui-badge ${idx === 0 ? 'genui-tone-good' : 'genui-tone-neutral'}`, `${item.weighted.toFixed(2)} / 5`)
+          el('strong', undefined, `${rankIdx === 0 ? '★ ' : ''}${opt.name}`),
+          el(
+            'span',
+            `genui-badge ${rankIdx === 0 ? 'genui-tone-good' : 'genui-tone-neutral'}`,
+            `${entry.total.toFixed(2)} / ${model.scale}`
+          )
         )
         card.appendChild(head)
-        const pros = Array.isArray(item.opt.pros) ? item.opt.pros.map((x) => asStr(x)) : []
-        const cons = Array.isArray(item.opt.cons) ? item.opt.cons.map((x) => asStr(x)) : []
-        if (pros.length) card.appendChild(el('div', 'genui-tone-good genui-small', `+ ${pros.join(' · ')}`))
-        if (cons.length) card.appendChild(el('div', 'genui-tone-bad genui-small', `− ${cons.join(' · ')}`))
-        const pick = el('button', 'genui-btn genui-btn-sm', `Pick ${asStr(item.opt.name)}`)
+        if (opt.note) card.appendChild(el('div', 'genui-muted', opt.note))
+        if (opt.pros.length) card.appendChild(el('div', 'genui-tone-good genui-small', `+ ${opt.pros.join(' · ')}`))
+        if (opt.cons.length) card.appendChild(el('div', 'genui-tone-bad genui-small', `− ${opt.cons.join(' · ')}`))
+        const pick = el('button', 'genui-btn genui-btn-sm', `Pick ${opt.name}`)
         pick.type = 'button'
         pick.addEventListener('click', () =>
-          ctx.dispatch([{ kind: 'action', type: 'send', text: `Choose ${asStr(item.opt.name)}` }])
+          ctx.dispatch([{ kind: 'action', type: 'send', text: decisionMessage(model, entry.index, weights) }])
         )
         card.appendChild(pick)
         wrap.appendChild(card)
@@ -1155,10 +1181,15 @@ function renderNode(node: UiNode, ctx: RenderCtx): HTMLElement {
       return box
     }
     case 'Estimate': {
-      const tasks = Array.isArray(p.tasks) ? p.tasks.map(asRecord) : []
-      const unit = asStr(p.unit, 'h')
-      let sumMean = 0
-      let sumVar = 0
+      const { tasks, error } = readEstimate(p.tasks)
+      if (error) {
+        const box = el('div', 'genui-callout genui-tone-warn')
+        box.append(el('div', 'genui-callout-title', 'Estimate'), el('div', undefined, error))
+        return box
+      }
+      const unit = estimateUnit(p.unit)
+      const estimates = tasks.map(estimateTask)
+      const totals = estimateTotals(estimates)
       const wrap = el('div', 'genui-stack')
       const table = el('table', 'genui-table')
       const thead = el('thead')
@@ -1167,32 +1198,32 @@ function renderNode(node: UiNode, ctx: RenderCtx): HTMLElement {
       thead.appendChild(hr)
       table.appendChild(thead)
       const tbody = el('tbody')
-      for (const t of tasks) {
-        const low = asNum(t.low, 0)
-        const high = asNum(t.high, low)
-        const likely = t.likely !== undefined ? asNum(t.likely, (low + high) / 2) : (low + high) / 2
-        const mean = (low + 4 * likely + high) / 6
-        const sd = (high - low) / 6
-        sumMean += mean
-        sumVar += sd * sd
+      for (const est of estimates) {
         const tr = el('tr')
-        tr.append(
-          el('td', undefined, asStr(t.title)),
-          el('td', undefined, `${low}${unit}`),
-          el('td', undefined, `${likely}${unit}`),
-          el('td', undefined, `${high}${unit}`),
-          el('td', undefined, `${mean.toFixed(1)}${unit}`)
-        )
+        if (est.error) {
+          tr.append(el('td', undefined, est.task.title))
+          const tdErr = el('td', 'genui-muted', est.error)
+          tdErr.colSpan = 4
+          tr.appendChild(tdErr)
+        } else {
+          tr.append(
+            el('td', undefined, est.task.title),
+            el('td', 'genui-mono', formatWithUnit(est.task.low ?? 0, unit)),
+            el('td', 'genui-mono', formatWithUnit(est.likely, unit)),
+            el('td', 'genui-mono', formatWithUnit(est.task.high ?? 0, unit)),
+            el('td', 'genui-mono', formatWithUnit(est.mean, unit))
+          )
+        }
         tbody.appendChild(tr)
       }
       table.appendChild(tbody)
       const tableWrap = el('div', 'genui-table-wrap')
       tableWrap.appendChild(table)
-      const p90 = sumMean + 1.2815 * Math.sqrt(sumVar)
       const summary = el('div', 'genui-row')
       summary.append(
-        el('span', 'genui-badge genui-tone-info', `P50 ≈ ${sumMean.toFixed(1)}${unit}`),
-        el('span', 'genui-badge genui-tone-warn', `P90 ≈ ${p90.toFixed(1)}${unit}`)
+        el('span', 'genui-badge genui-tone-info', `P50 ≈ ${formatWithUnit(totals.p50, unit)}`),
+        el('span', 'genui-badge genui-tone-neutral', `P80 ≈ ${formatWithUnit(totals.p80, unit)}`),
+        el('span', 'genui-badge genui-tone-warn', `P90 ≈ ${formatWithUnit(totals.p90, unit)}`)
       )
       wrap.append(tableWrap, summary)
       return wrap

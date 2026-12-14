@@ -29,7 +29,7 @@
   - 在 MCP `initialize.instructions` 中自带主动使用行为规范，`render_ui` / `list_genui_components` 采用主动触发型描述，并内置 `genui` 与 `genui-review` 两个 MCP Prompt（适用于默认注入 MCP instructions 的客户端）；
   - 针对 **Lazy MCP 客户端**（如 Antigravity，会将 MCP `instructions` 和工具 Schema 延迟加载而不自动注入系统提示），仓库内置配套 Skill [`skills/orca-genui/SKILL.md`](./skills/orca-genui/SKILL.md) 以保障稳定触发。
 - **提供的 MCP 工具**：
-  - `render_ui`：同步编译与校验 DSL（语法错误直接返回 `行:列` 诊断，支持 Agent 同轮自愈），推送交互卡片至右侧栏 `Live`；若传入 `scratchDir`（`ORCA_CHAT_SCRATCH_DIR`），同时生成 `<512 KB` 自包含 HTML 文件并返回 `::orca-visual{file="..." title="..."}` 供聊天流内联速览。
+  - `render_ui`：同步编译与校验 DSL（语法错误直接返回 `行:列` 诊断，支持 Agent 同轮自愈），推送交互卡片至右侧栏 `Live`；若传入 `scratchDir`（`ORCA_CHAT_SCRATCH_DIR`），同时生成遵循 Orca 无外框主题规范的 `<512 KB` 自包含可交互 HTML（聊天流内原生支持 `Tabs` 切换、`Decision` 实时权重滑块、`Plan` 勾选统计、`Findings` 严重度筛选与代码复制）并返回 `::orca-visual{file="..." title="..."}`。
   - `list_genui_components`：按分组或关键词查询 DSL 语法、动作与组件签名。
   - `get_genui_example`：按组件名或文件名获取内置 `gallery/*.ui` 示例源码。
 
@@ -68,7 +68,7 @@ cp skills/orca-genui/SKILL.md ~/.agents/skills/orca-genui/SKILL.md
 若本机已安装大量 Skill 担心被上下文预算裁剪，可在全局规则文件（`~/.gemini/GEMINI.md`、`~/.codex/AGENTS.md` 或 `~/.claude/CLAUDE.md`）中额外添加一行触发指针：
 
 ```markdown
-- 在 Orca 对话中，只要会话存在 `genui` / `genui_*` MCP，呈现方案对比、实施计划/工时估算、交互计算器、数据图表、代码审查 Findings 或多问题表单时，先读取 `~/.agents/skills/orca-genui/SKILL.md` 并调用 `render_ui`（传入 `ORCA_CHAT_SCRATCH_DIR` 并在回复顶层原样输出返回的 `::orca-visual{...}`）。
+- 在 Orca 对话中，视觉呈现遵循分工：定制信息图、雷达图、复杂架构图或高保真 UI 原型优先使用 Orca 原生内联 HTML（`orca-chat-visuals`）；当会话存在 `genui` / `genui_*` MCP 且需要权重决策对比、实施计划/工时估算、`$state` 交互计算器、代码审查 Findings/Diff 或多问题表单时，先读取 `~/.agents/skills/orca-genui/SKILL.md` 并调用 `render_ui`（传入 `ORCA_CHAT_SCRATCH_DIR` 并在回复顶层原样输出返回的 `::orca-visual{...}`）。
 ```
 
 ### 插件请求的权限说明
