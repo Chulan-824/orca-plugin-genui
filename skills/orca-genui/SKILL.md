@@ -18,6 +18,16 @@ Use `render_ui` instead of long Markdown tables or prose when a `genui` / `genui
 
 Skip `render_ui` for brief 1–3 sentence answers, pure chat, or tasks where no `genui` MCP server is configured.
 
+## Valid enum values
+
+Use these exact literals to avoid compilation retries:
+
+- `tone` (`Callout`, `Metric`, `Badge`, `Progress`, `Gauge`, `Text`, etc.): `"neutral" | "good" | "warn" | "bad" | "info"` (use `"good"` / `"bad"` / `"warn"`, not `"positive"`, `"success"`, `"warning"`, or `"error"`).
+- `Chart` `type`: `"bar" | "line" | "area" | "pie" | "scatter" | "radar" | "funnel" | "heatmap"` (`bar`/`line`/`area`/`pie`/`funnel` render native SVG).
+- `Button` `variant`: `"primary" | "secondary" | "destructive"`.
+- `ImageSearch` `aspect`: `"wide" | "square" | "tall"`; `Entity` `kind`: `"product" | "place" | "person" | "org" | "link" | "other"`.
+- Item status fields — `Plan` `risk`: `"low" | "medium" | "high"`; `Findings` `severity`: `"critical" | "high" | "medium" | "low" | "info"` (or `"P0"`–`"P3"`); `Status` `status`: `"on-track" | "at-risk" | "off-track" | "blocked" | "not-started" | "done"`; `Roadmap` `status`: `"done" | "active" | "planned" | "blocked" | "at-risk"`.
+
 ## Procedure
 
 1. **Locate the active MCP server**: Match the session's registered `genui` server name (typically `genui` or `genui_<hash>`).
