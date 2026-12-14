@@ -25,10 +25,9 @@ Turn agent responses into live interactive UI cards — pricing calculators, wei
 ### 3. Zero-Config Embedded MCP Server (`http://127.0.0.1:41927/mcp`)
 - Runs inside the plugin's own Node worker and starts/stops automatically with Orca (no manual daemon or terminal needed).
 - Auto-registered in Orca via `contributes.mcpServers` (`Settings → MCP servers → From plugins → genui`).
-- **Install-and-use agent guidance (no manual `AGENTS.md` edits required)**:
-  - Ships behavioral guidance in MCP `initialize.instructions`
-  - Uses proactive tool descriptions on `render_ui` and `list_genui_components`
-  - Exposes built-in MCP prompts (`genui` and `genui-review`)
+- **Agent guidance**:
+  - Ships behavioral guidance in MCP `initialize.instructions`, proactive tool descriptions on `render_ui` / `list_genui_components`, and built-in MCP prompts (`genui` and `genui-review`) for clients that eagerly inject MCP instructions;
+  - Bundles a companion Agent Skill at [`skills/orca-genui/SKILL.md`](./skills/orca-genui/SKILL.md) for **Lazy MCP clients** (such as Antigravity) where MCP `instructions` and tool schemas are deferred on disk until explicitly read.
 - **Exposed MCP tools**:
   - `render_ui`: Synchronously compiles & validates DSL specs (returning `line:col` diagnostics on error for same-turn self-repair), pushes the live interactive card to the sidebar panel, and — when `scratchDir` (`ORCA_CHAT_SCRATCH_DIR`) is passed — writes a standalone `<512 KB` HTML snapshot so agents can echo `::orca-visual{file="..." title="..."}` inline in chat.
   - `list_genui_components`: Returns DSL syntax, actions, and filtered component signatures.
@@ -57,6 +56,20 @@ orca plugin install Chulan-824/orca-plugin-genui --json
 ```
 
 Orca will print the requested permissions and an approval fingerprint; re-run with `--approve <fingerprint>` (or approve in Orca's UI).
+
+### Optional: Install the Companion Agent Skill (Recommended for Lazy MCP Clients)
+Some agents (such as Antigravity) load MCP tool schemas and `instructions` lazily, so they will not proactively invoke `render_ui` unless guided by a skill or global rule. Copy the bundled [`skills/orca-genui/SKILL.md`](./skills/orca-genui/SKILL.md) into your shared agent skills directory:
+
+```bash
+mkdir -p ~/.agents/skills/orca-genui
+cp skills/orca-genui/SKILL.md ~/.agents/skills/orca-genui/SKILL.md
+```
+
+If you have many installed skills and want guaranteed triggering regardless of skill-list budget truncation, add a one-line pointer to your global rule file (`~/.gemini/GEMINI.md`, `~/.codex/AGENTS.md`, or `~/.claude/CLAUDE.md`):
+
+```markdown
+- In Orca sessions with a `genui` / `genui_*` MCP server, read `~/.agents/skills/orca-genui/SKILL.md` and call `render_ui` (passing `ORCA_CHAT_SCRATCH_DIR` and echoing `::orca-visual{...}` at the top level) when presenting comparisons, plans/estimates, calculators, charts, code review findings, or multi-question forms.
+```
 
 ### Permissions Requested
 - **Execution**: `trusted-worker` (runs the plugin worker & localhost `127.0.0.1:41927` MCP server)

@@ -364,7 +364,7 @@ export function startEmbeddedMcpServer(
             result: {
               protocolVersion: '2025-03-26',
               capabilities: { tools: {}, prompts: {} },
-              serverInfo: { name: 'orca-plugin-genui', version: '0.1.0' },
+              serverInfo: { name: 'orca-plugin-genui', version: '0.1.2' },
               instructions: SERVER_INSTRUCTIONS,
             },
           })

@@ -25,10 +25,9 @@
 ### 3. 零配置内嵌本地 MCP Server（`http://127.0.0.1:41927/mcp`）
 - 直接内嵌在插件自身的 Node Worker 内，随 Orca 启停全自动托管，无需用户手动启动任何终端或守护进程。
 - 通过 `contributes.mcpServers` 自动注册到 Orca（可在 `Settings → MCP servers → From plugins → genui` 查看）。
-- **安装即生效，无需手动修改 `AGENTS.md`**：
-  - 在 MCP `initialize.instructions` 中自带主动使用行为规范；
-  - `render_ui` 与 `list_genui_components` 工具采用主动触发型描述；
-  - 内置 `genui` 与 `genui-review` 两个 MCP Prompt，支持客户端一键唤醒。
+- **Agent 主动触发引导**：
+  - 在 MCP `initialize.instructions` 中自带主动使用行为规范，`render_ui` / `list_genui_components` 采用主动触发型描述，并内置 `genui` 与 `genui-review` 两个 MCP Prompt（适用于默认注入 MCP instructions 的客户端）；
+  - 针对 **Lazy MCP 客户端**（如 Antigravity，会将 MCP `instructions` 和工具 Schema 延迟加载而不自动注入系统提示），仓库内置配套 Skill [`skills/orca-genui/SKILL.md`](./skills/orca-genui/SKILL.md) 以保障稳定触发。
 - **提供的 MCP 工具**：
   - `render_ui`：同步编译与校验 DSL（语法错误直接返回 `行:列` 诊断，支持 Agent 同轮自愈），推送交互卡片至右侧栏 `Live`；若传入 `scratchDir`（`ORCA_CHAT_SCRATCH_DIR`），同时生成 `<512 KB` 自包含 HTML 文件并返回 `::orca-visual{file="..." title="..."}` 供聊天流内联速览。
   - `list_genui_components`：按分组或关键词查询 DSL 语法、动作与组件签名。
@@ -57,6 +56,20 @@ orca plugin install Chulan-824/orca-plugin-genui --json
 ```
 
 首次安装会打印所需权限清单与审批指纹，确认后按提示附带 `--approve <fingerprint>` 重跑（或在 Orca 界面中点击同意）即可启用。
+
+### 可选：安装配套 Agent Skill（推荐用于 Antigravity 等 Lazy MCP 客户端）
+部分 Agent 客户端（例如 Antigravity）对插件注册的 MCP 采用延迟加载（Lazy）机制，初始上下文不会注入 `initialize.instructions` 和工具描述，因此不会主动调用 `render_ui`。可将本仓库内置的 [`skills/orca-genui/SKILL.md`](./skills/orca-genui/SKILL.md) 安装到你的共享 Skills 目录：
+
+```bash
+mkdir -p ~/.agents/skills/orca-genui
+cp skills/orca-genui/SKILL.md ~/.agents/skills/orca-genui/SKILL.md
+```
+
+若本机已安装大量 Skill 担心被上下文预算裁剪，可在全局规则文件（`~/.gemini/GEMINI.md`、`~/.codex/AGENTS.md` 或 `~/.claude/CLAUDE.md`）中额外添加一行触发指针：
+
+```markdown
+- 在 Orca 对话中，只要会话存在 `genui` / `genui_*` MCP，呈现方案对比、实施计划/工时估算、交互计算器、数据图表、代码审查 Findings 或多问题表单时，先读取 `~/.agents/skills/orca-genui/SKILL.md` 并调用 `render_ui`（传入 `ORCA_CHAT_SCRATCH_DIR` 并在回复顶层原样输出返回的 `::orca-visual{...}`）。
+```
 
 ### 插件请求的权限说明
 - **执行级别**：`trusted-worker`（在独立 Node 进程运行插件 Worker 与本机 `127.0.0.1:41927` 回环 MCP 服务）
