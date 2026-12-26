@@ -3,7 +3,7 @@ import './protocol.ts'
 import type { GalleryExampleMeta, LiveEntry, McpStatus } from './protocol.ts'
 import { COMPONENTS, componentSignature, type ComponentGroup, type ComponentName } from './shared/core/catalog.ts'
 import type { Action, Diagnostic } from './shared/core/types.ts'
-import { componentsIn, GALLERY_GROUPS, searchComponents } from './shared/logic/gallery-search.ts'
+import { componentsIn, GALLERY_GROUPS, GALLERY_ORDER, searchComponents } from './shared/logic/gallery-search.ts'
 import { DEFAULT_PLAYGROUND_SPEC, PHASE1_NATIVE_COMPONENTS } from './shared/demos.ts'
 import { mountSpec, type MountedSpec } from './shared/renderer.ts'
 
@@ -257,13 +257,13 @@ function renderGalleryCard(component: ComponentName, fileList: GalleryExampleMet
   )
   section.append(meta, createEl('div', 'gallery-sig', componentSignature(component)))
 
-  const visibleFiles = showAllVariants ? fileList : fileList.slice(0, 1)
-  if (visibleFiles.length === 0) {
+  if (fileList.length === 0) {
     section.appendChild(createEl('div', 'genui-muted', 'No bundled .ui example for this component.'))
     return section
   }
 
-  for (const item of visibleFiles) {
+  const primary = fileList.find((item) => item.variant === null) ?? fileList[0]
+  for (const item of showAllVariants ? fileList : [primary]) {
     const cardWrap = createEl('div', 'genui-stack')
     if (item.variant) {
       cardWrap.appendChild(createEl('div', 'genui-muted', `Variant: ${item.variant}`))
@@ -287,6 +287,7 @@ function renderGalleryCard(component: ComponentName, fileList: GalleryExampleMet
 
     void loadExampleSource(item.file)
       .then((src) => {
+        if (!previewBox.isConnected) return
         sourcePre.textContent = src
         mountedInstances.push(
           mountSpec(previewBox, src, {
@@ -395,13 +396,13 @@ function renderGalleryList(listHost: HTMLElement): void {
     }
   }
 
-  let targets: ComponentName[]
+  let targets: readonly ComponentName[]
   if (searchQuery.trim()) {
     targets = searchComponents(searchQuery, variantNamesByComponent).map((m) => m.name)
   } else if (selectedComponent) {
     targets = [selectedComponent]
   } else if (selectedGroup === 'All') {
-    targets = GALLERY_GROUPS.flatMap((g) => componentsIn(g)).slice(0, 24)
+    targets = GALLERY_ORDER
   } else {
     targets = componentsIn(selectedGroup)
   }
