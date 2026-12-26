@@ -919,7 +919,12 @@ body {
   cursor: pointer;
 }
 
-.genui-btn:hover {
+.genui-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.genui-btn:enabled:hover {
   filter: brightness(1.06);
 }
 

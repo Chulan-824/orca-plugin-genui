@@ -25,7 +25,6 @@ let selectedGroup: ComponentGroup | 'All' = 'Layout'
 let selectedComponent: ComponentName | null = null
 let showAllVariants = false
 let playgroundSource = DEFAULT_PLAYGROUND_SPEC
-let playgroundDiagnostics: readonly Diagnostic[] = []
 let mcpStatus: McpStatus = { running: false, port: 41927, url: 'http://127.0.0.1:41927/mcp', error: null }
 
 const replyQueue: Array<{ id: string; text: string }> = []
@@ -431,7 +430,12 @@ function renderPlaygroundTab(scroll: HTMLElement): void {
   })
   const publishBtn = createEl('button', 'genui-btn genui-btn-sm genui-btn-primary', 'Send to Live')
   publishBtn.type = 'button'
+  let publishing = false
+  let hasErrors = false
   publishBtn.addEventListener('click', () => {
+    if (publishing || hasErrors) return
+    publishing = true
+    publishBtn.disabled = true
     void orca.plugin
       .request('live.add', {
         title: 'Playground Spec',
@@ -444,6 +448,11 @@ function renderPlaygroundTab(scroll: HTMLElement): void {
         activeTab = 'live'
         renderApp()
         showToast('Published to Live tab')
+      })
+      .catch((err) => {
+        publishing = false
+        publishBtn.disabled = hasErrors
+        showToast(`Publish failed: ${err instanceof Error ? err.message : String(err)}`)
       })
   })
   btns.append(resetBtn, publishBtn)
@@ -462,13 +471,16 @@ function renderPlaygroundTab(scroll: HTMLElement): void {
   scroll.appendChild(previewHost)
 
   const updateDiags = (diags: readonly Diagnostic[]) => {
-    playgroundDiagnostics = diags
-    if (diags.length === 0) {
+    const error = diags.find((d) => d.severity === 'error')
+    hasErrors = !!error
+    publishBtn.disabled = publishing || hasErrors
+    const first = error ?? diags[0]
+    if (!first) {
       diagLine.textContent = 'Compiled cleanly · 0 diagnostics'
       diagLine.className = 'genui-muted'
     } else {
-      diagLine.textContent = `${diags.length} diagnostic(s): ${diags[0].line}:${diags[0].column} ${diags[0].message}`
-      diagLine.className = 'genui-small genui-tone-bad'
+      diagLine.textContent = `${diags.length} diagnostic(s): ${first.line}:${first.column} ${first.message}`
+      diagLine.className = error ? 'genui-small genui-tone-bad' : 'genui-small genui-tone-warn'
     }
   }
 
