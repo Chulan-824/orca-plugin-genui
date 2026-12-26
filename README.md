@@ -14,8 +14,8 @@ Turn agent responses into live interactive UI cards — pricing calculators, wei
 
 ### 1. Right-Sidebar `Gen-UI Gallery` Panel (`whenHidden: "keep"`)
 - **Live**: Receives interactive cards pushed from Orca agents in real time via `render_ui`, keeps recent history in plugin storage, includes one-click presets (`+ pricing`, `+ decision`, `+ plan`), and provides a bottom **Reply Queue** drawer whenever cards invoke `Queue(...)` or `Other()`.
-- **Gallery**: Browse and search the **88-component catalog** and **176 bundled `.ui` examples** across 10 groups (`Layout`, `Content`, `Media`, `Data`, `Inputs`, `Widgets`, `Project`, `Dev`, `Manage`, `Evidence`) with live interactive preview, source inspection, copy, and **Open in Playground**.
-- **Playground**: Live GenUI DSL editor with streaming compilation, line-accurate diagnostics, `$state` reactivity, and **Send to Live**.
+- **Gallery**: Browse and search the **88-component catalog** and **176 bundled `.ui` examples** across 10 groups (`Layout`, `Content`, `Media`, `Data`, `Inputs`, `Widgets`, `Project`, `Dev`, `Manage`, `Evidence`) with live interactive preview, source inspection, copy, and **Open in Playground**. **All** lists every component. **Primary** prefers the unqualified file (e.g. `Chart.ui`), and **All variants** includes its variants.
+- **Playground**: Live GenUI DSL editor with streaming compilation, line-accurate diagnostics, `$state` reactivity, and **Send to Live**. Errors block publication without discarding the draft. Warnings alone allow publication.
 
 ### 2. Main-Area Custom Editor (`.genui` & `.ui`)
 - Opens `.genui` files by default (`priority: "default"`) and offers preview for `.ui` files (`priority: "option"`).
@@ -94,6 +94,9 @@ orca plugin check . --json
 
 # TypeScript typecheck
 npx -p typescript tsc --noEmit
+
+# Regression tests (Node 24+, Playwright and Chromium for browser tests only)
+node --test tests/gallery.mjs tests/playground.mjs tests/live-publication.mjs
 
 # Load with live reload in Orca
 orca plugin dev watch .
