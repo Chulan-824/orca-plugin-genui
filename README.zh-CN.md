@@ -14,8 +14,8 @@
 
 ### 1. 右侧栏 `Gen-UI Gallery` 面板（`whenHidden: "keep"`）
 - **Live（实时卡片）**：实时接收 Agent 通过 `render_ui` 推送的可交互卡片，持久化保存历史记录；内置 `+ pricing`、`+ decision`、`+ plan` 一键演示预设；当卡片触发 `Queue(...)` 或 `Other()` 时，底部自动弹出 **Reply Queue** 回复队列抽屉。
-- **Gallery（组件展厅）**：内置 **88 个组件目录** 与 **176 个 `.ui` 活示例**，支持关键词检索与 10 大分组筛选（`Layout`、`Content`、`Media`、`Data`、`Inputs`、`Widgets`、`Project`、`Dev`、`Manage`、`Evidence`），支持现场交互试玩、查看/复制源码及一键导入 Playground。
-- **Playground（实时演练场）**：内置 GenUI DSL 编辑器，支持流式编译、精确到行列号的实时诊断提示、`$state` 响应式状态联动，并可一键发布到 Live。
+- **Gallery（组件展厅）**：内置 **88 个组件目录** 与 **176 个 `.ui` 活示例**，支持关键词检索与 10 大分组筛选（`Layout`、`Content`、`Media`、`Data`、`Inputs`、`Widgets`、`Project`、`Dev`、`Manage`、`Evidence`），支持现场交互试玩、查看/复制源码及一键导入 Playground。`All` 列出全部组件，`Primary` 优先展示同名主示例（如 `Chart.ui`），`All variants` 同时展示所有变体。
+- **Playground（实时演练场）**：内置 GenUI DSL 编辑器，支持流式编译、精确到行列号的实时诊断提示、`$state` 响应式状态联动，并可一键发布到 Live。存在错误时会禁止发布并保留草稿，仅有警告时仍可发布。
 
 ### 2. 主区自定义编辑器（`.genui` 与 `.ui`）
 - 默认以可视化预览方式打开 `.genui` 文件（`priority: "default"`），并为 `.ui` 文件提供可选预览视图（`priority: "option"`，不抢占 Qt 等项目的默认编辑体验）。
@@ -94,6 +94,9 @@ orca plugin check . --json
 
 # TypeScript 类型检查
 npx -p typescript tsc --noEmit
+
+# 回归测试需要 Node 24+，浏览器用例另需 Playwright 和 Chromium
+node --test tests/gallery.mjs tests/playground.mjs tests/live-publication.mjs
 
 # 热重载加载到本机 Orca
 orca plugin dev watch .

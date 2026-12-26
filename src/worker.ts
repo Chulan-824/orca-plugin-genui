@@ -10,6 +10,7 @@ import type { Server } from 'node:http'
 import type { OrcaWorkerApi } from 'orca/worker'
 import type { GalleryExampleMeta, LiveEntry, McpStatus } from './protocol.ts'
 import { DEMO_PRESETS } from './shared/demos.ts'
+import { validateLiveSpec } from './shared/validate-live.ts'
 import { startEmbeddedMcpServer } from './mcp-server.ts'
 
 const LIVE_STORAGE_KEY = 'live.entries.v1'
@@ -190,6 +191,10 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
   }))
 
   orca.panels.handle('live.add', async ({ title, answer, spec }) => {
+    const failure = validateLiveSpec(typeof spec === 'string' ? spec : '')
+    if (failure) {
+      throw Object.assign(new Error(failure.diagnostics), { code: 'invalid_params' })
+    }
     return saveEntry({
       title,
       answer: answer ?? '',

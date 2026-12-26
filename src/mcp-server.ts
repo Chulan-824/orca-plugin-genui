@@ -4,7 +4,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
-import { compile, evaluate, formatDiagnostics, initialState } from './shared/core/index.ts'
+import { validateLiveSpec } from './shared/validate-live.ts'
 import { formatComponentDirectory } from './shared/demos.ts'
 import { renderSpecToStandaloneHtml } from './shared/static-html.ts'
 import type { LiveEntry } from './protocol.ts'
@@ -238,28 +238,14 @@ async function handleToolCall(
       return { content: [{ type: 'text', text: 'Missing required argument: spec' }], isError: true }
     }
 
-    const compiled = compile(spec)
-    if (!compiled.program) {
+    const failure = validateLiveSpec(spec)
+    if (failure) {
       return {
         isError: true,
         content: [
           {
             type: 'text',
-            text: `Spec compilation failed. Fix these diagnostics and call render_ui again:\n${formatDiagnostics(compiled.diagnostics)}`,
-          },
-        ],
-      }
-    }
-
-    const evaluated = evaluate(compiled.program, initialState(compiled.program), new Map())
-    const evalErrors = evaluated.diagnostics.filter((d) => d.severity === 'error')
-    if (evalErrors.length > 0) {
-      return {
-        isError: true,
-        content: [
-          {
-            type: 'text',
-            text: `Spec evaluation failed. Fix these diagnostics and call render_ui again:\n${formatDiagnostics(evalErrors)}`,
+            text: `Spec ${failure.stage} failed. Fix these diagnostics and call render_ui again:\n${failure.diagnostics}`,
           },
         ],
       }
